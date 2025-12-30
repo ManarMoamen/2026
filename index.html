@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رحلتنا في 2026 🗓️</title>
+    <style>
+        :root {
+            --q1-color: #74ebd5; --q2-color: #fbc2eb;
+            --q3-color: #ff9a9e; --q4-color: #a1c4fd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #333; font-size: 2rem; }
+
+        .quarters-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .quarter-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            border-top: 8px solid;
+        }
+
+        .quarter-card:hover { transform: translateY(-5px); }
+
+        .q1 { border-top-color: var(--q1-color); }
+        .q2 { border-top-color: var(--q2-color); }
+        .q3 { border-top-color: var(--q3-color); }
+        .q4 { border-top-color: var(--q4-color); }
+
+        h2 { margin-top: 0; color: #444; display: flex; justify-content: space-between; }
+        .months-label { font-size: 0.8rem; color: #888; font-weight: normal; }
+
+        .input-group { display: flex; gap: 5px; margin: 15px 0; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+        button { padding: 10px; background: #333; color: white; border: none; border-radius: 8px; cursor: pointer; }
+
+        ul { list-style: none; padding: 0; }
+        .wish-item {
+            background: #f9f9f9;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .wish-item input[type="checkbox"] { width: auto; cursor: pointer; }
+        .wish-item span { flex: 1; }
+        .completed span { text-decoration: line-through; color: #aaa; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+        @media (max-width: 600px) { .quarters-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌟 خريطة أحلامنا لعام 2026</h1>
+        <p>كل فصل حكاية، وكل شهر خطوة للأمام</p>
+    </header>
+
+    <div class="quarters-container">
+        <div class="quarter-card q1">
+            <h2>الربع الأول <span class="months-label">يناير - مارس</span></h2>
+            <div class="input-group">
+                <input type="text" id="input-q1" placeholder="أمنية للبدايات...">
+                <button onclick="addWish('q1')">+</button>
+            </div>
+            <ul id="list-q1"></ul>
+        </div>
+
+        <div class="quarter-card q2">
+            <h2>الربع الثاني <span class="months-label">أبريل - يونيو</span></h2>
+            <div class="input-group">
+                <input type="text" id="input-q2" placeholder="أمنية للتفتح...">
+                <button onclick="addWish('q2')">+</button>
+            </div>
+            <ul id="list-q2"></ul>
+        </div>
+
+        <div class="quarter-card q3">
+            <h2>الربع الثالث <span class="months-label">يوليو - سبتمبر</span></h2>
+            <div class="input-group">
+                <input type="text" id="input-q3" placeholder="أمنية للمغامرة...">
+                <button onclick="addWish('q3')">+</button>
+            </div>
+            <ul id="list-q3"></ul>
+        </div>
+
+        <div class="quarter-card q4">
+            <h2>الربع الرابع <span class="months-label">أكتوبر - ديسمبر</span></h2>
+            <div class="input-group">
+                <input type="text" id="input-q4" placeholder="أمنية للحصاد...">
+                <button onclick="addWish('q4')">+</button>
+            </div>
+            <ul id="list-q4"></ul>
+        </div>
+    </div>
+
+    <script>
+        function addWish(qId) {
+            const input = document.getElementById('input-' + qId);
+            const list = document.getElementById('list-' + qId);
+            if (input.value.trim() === "") return;
+
+            const li = document.createElement('li');
+            li.className = 'wish-item';
+            li.innerHTML = `
+                <input type="checkbox" onchange="this.parentElement.classList.toggle('completed'); saveAll();">
+                <span>${input.value}</span>
+                <button onclick="this.parentElement.remove(); saveAll();" style="background:none; color:red; padding:0 5px;">×</button>
+            `;
+            list.appendChild(li);
+            input.value = "";
+            saveAll();
+        }
+
+        function saveAll() {
+            const data = {
+                q1: document.getElementById('list-q1').innerHTML,
+                q2: document.getElementById('list-q2').innerHTML,
+                q3: document.getElementById('list-q3').innerHTML,
+                q4: document.getElementById('list-q4').innerHTML
+            };
+            localStorage.setItem('ourPlan2026_v2', JSON.stringify(data));
+        }
+
+        window.onload = function() {
+            const saved = JSON.parse(localStorage.getItem('ourPlan2026_v2'));
+            if (saved) {
+                Object.keys(saved).forEach(key => {
+                    document.getElementById('list-' + key).innerHTML = saved[key];
+                    const checkboxes = document.getElementById('list-' + key).querySelectorAll('input[type="checkbox"]');
+                    checkboxes.forEach(cb => { if(cb.checked) cb.parentElement.classList.add('completed'); });
+                });
+            }
+        };
+    </script>
+</body>
+</html>
